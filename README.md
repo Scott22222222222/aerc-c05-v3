@@ -20,3 +20,11 @@ Get-FileHash -Algorithm SHA256 .\c05-start-v3.sh
 基準版 SHA-256 為 `bf5cd5681a727af1cb8d017dafd366d4192d75698f2dd4dc933057298e73767e`。上機後先以 `--stationary-check` 驗證。正式出發由操作者看完本輪路線後按 Enter。
 
 練習版的全場練習入口為 `--reviewed-full-practice`，正式全場入口為 `--reviewed-full-race`。
+
+## 2026-12-09 備份
+
+現用本機啟動來源為 c05-start-v3-prestart-recheck.local.sh，保存在根目錄 c05-start-v3.sh。startup 目錄收錄 Windows 啟動、裝置恢復及鏡頭與路線回放程式。保留原有啟動檔目錄配置時，可將 startup 內檔案放回 outputs/C05-half-live-reviewed-v3。它們仍依賴原有樹莓派環境。
+
+measurements 收錄使用者提供的 P01–P24 瓶底中心實測座標，單位公分，場地左下角為原點。P16 為 (51,112)。這些為定位核對參考。樹莓派參考資料上傳尚未確認成功，定位校正仍待逐瓶對應和驗證。runs-manifest.json 列出六輪錄影與路線資料概況，完整同步回放另存於本機分享 ZIP。
+
+這次備份沒有新增實車驗證結果。啟動後仍由操作者檢視新路線並按 Enter 出發。

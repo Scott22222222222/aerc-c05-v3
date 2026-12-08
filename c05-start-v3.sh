@@ -13,6 +13,28 @@ if [[ ${1:-} == --check-health ]]; then
     shift
 fi
 target=${1:---stationary-check}
+c05_replay() {
+    local replay_tty=()
+    if [[ -t 0 && -t 1 ]]; then replay_tty=(-it); fi
+    docker exec "${replay_tty[@]}" humble python3 -B -c 'exec(compile(__import__("gzip").decompress(__import__("base64").b64decode("H4sIAAAAAAACCqU8aXfbxrXf9Stgpj0ALBDctFCUoNRx5Manjq2juH2vpXhwQGJIIgIBPgCUxKj67+8uM8CAi2S3zokEzHLnbnO3GajRaNyIZRysjWBSrILYeN8+NibBQmSBMc3gd24ESWjAiCQ30sQo5sLIodnIRZ5H0DCJ08md22g0DqLFMs0KI8hmyyDLhXofB7k4OTqYZunCmK6SSZGmcW7Izjhb+ZNgMi9Hz/6Iljx2HuTzOBqrkfk86B6fyK6iWLq5yO5Fprp/glV++fr1+kb830rkxS+AdCwyx/g6z0QQRskMO3+jKWqpKFVPv+dpwpCXQaEveg2valAmeEghFstpFAs15jNwI/wq8CXI1h+gR45TK6uBjAp3rrIYlnEzxlaNgNZ0KZLaEOKlNiBfxlGhcAJmISoHBwe/XN1cGR4hbPk+Nvq+DfDzNL4Xlo1gRFIc/Pzu6zv/b1f//A3GPpkoVdMx8yIoVjk/ZIX5fPDpy/t3n/ybq/dfbn7++PmvOBjhSyAtE3SkeSMmaYbk5ebB+3e/Xt288z98/HSFYy2TFchd/L4UM4DLr80oCcWji8yOTfsAwF99vP4K41X/JF1GImwWaXM5oWHmwc3fP/sff4YxmXAn6WIJdFmZeRs+9Z+b8PPkuTkMmn80R4fN4bvmv+Cx3TzzR4cA/uAgFFODGAGqY6Fg7cGBAf8eomJOgnaR2ZaZjU3bCHIjL0A+Cx6D/8JohrLxpOpZdtkzTTNjjHpvRIkRFSKz4mAxDoMBg3BRzlbn4qLbtp2xadoVzAquu1qGQSEsglOBzkSxyhI1Zi4e+clSBMF2y0XoM8esbJXoROF7yyxELBaiyNaK1a/QKZHOhbizFsGj1Xb2wUFFsfCXn0d/iObJ8XHvxK5wL4IoRnZpTOBOSdTYbDDefpBN5tG98Jmahol8xNmSSFrPiqNE5JI85Di+40Bqr9CPptTiiiTMkQvW2LxNNnm+jkQcElw3ToMwJ+DI00kc5Llxs0okRFze96MkKnzfykU8dYwwfUhokmMkQYFoT9M4FFmurYEj3XIgMKF8rg+pA4Bx9YaDEofgHtgRjEHdcZ62EogG5z0917SR5yN36pjUuYAjJetxKE9yZ3E6tsy3zWUm7iPx4IJR2WQf/kvQ6ntqvouvIONFei/y1XQaPVpmHcIWAMR8iNNGaCMkHMccr9BUb4xHTItoIZTMc7B2IrRqGN/3mjHsoLxoZumqEE01vvmWFNad/WHaO+ignYJuhreFmuWYYPockUxSNGqeuSqmzf7uDaP/A3uYrYGeUrUsHm27M1FYJiPok2EV4Q6mgPYmacFgdq8wSZMiSlZin0DI5NP8oQksNkc2yWZruBK8J+XemppPOPC5Ka01Sm0XfkriUU5+xbJ341kXb8lWOdt+SV3rm2BbZwH0tr7u0lHA1mKX4U5XcbwIiskcjRlxxKZIBrmNLUBNvl4AineWvZMe4hlMCOLYIoMIhh7EWnKhhFbvfB2oThlOQ9KsLWvrvNW9qv0yjtte4SUhKYaQoODFMVkA5pYbwuFsk/5SRmroI9D8ex27tFas+GQtgYYAHFvgyCjSrllqGVl64PTlvq/jSZtTRjXuv6IlhlOWAkmbUerTNnkSZUsz8kpzyRWZyjpRZGHbzl6O7oVAAbEWxiCU+oha4KMJDfZCjXjJ8B3El9R+vyMvF7sHc4BOYpilD7yB4DdoGftVaaBQHNA+7IywqwwMRzVwZLjQTYnHwoKZwWJJAOnJuRNrx8fZckWACE2eJwNJ22m7db0tsmCCFmjIoJo0jsDcB/EKdmgdNjVW8EcvcmtXkPmNDKM5gFYcQaRVY1Id/fsoFCmM21xUyluTdi52iLZyOuUm+X6ng7Zwh7sZbrqaHXJ0FPsBxpBl5AeFOXLonTrN0evbUe7rFzfjDo7u2igb0qLchsI7606IJUZ03tcM9GKH+VOyeGn/VT6HM1lQPNgSYHcsVHxTxMESzWZujqQm9myHetLpNBfEGXwbr4Gz5mikbyVCvGIW5cfOEqwwrTJyhqOawyvq+ky8rnOt3DuUlG1zlFZwgyVyxZJUEMIElKMN3KUmLF1rBMLgd07tozofySqVOxZzQPIm2mSkaJejJUr3YjPkeSMdDVxAQC5o6kiU2c6ksFhGHtqsYbvGa+4ZOcQCT2O1Rz93G/JwlYGNTRMPU5ph23WMt9Y+0PbuToIO6NoOD3NI56oYnT2Y9HsUgdWdHQdlnRGwd6ezk9TzsPaIVNgnZdOiBzIT+vqYYWHQRLv/LS9bjh5DKA6BlWdEqfsTQvr4RYO1czvzFMd8MPdvabXJHrIIjUy24UwdMkfharHMLcI3F8sA2J9muWeBzB1zYG7u4W2QW95VBys58A2AgfFRHiWgb8lEWMQy57rK/vfiIIfuMyEvzHGRrz5GVLvt2p4CSH0n5uIV/IhH9cIKrb61m1iguOto+5Wlg0WQBDMBdngGmSy4Id4fjoEcXahkNgfewijQIMyJLbBkON7N0nFa+BgO8nLA5BICBTRL6NP1ux7lb8D4LyL8RZDdkYJj0C1LSPuSqhcyAV6yFq9jG87iFbQ4H9qrtnL4dyZre9M7ieu+us53LUKdczG5y/UQIbck+mRfCozktiKO3ekFFsk4jgRmU7qJsqIHEFat6oeZlxplu+IR/H7OvNOadf6N9nEjSNZUrdspHNXBonkpxUL9qxX/3njMGnJHBIdVAUnCV7L4SPALnF9mUQKeCgug/s3V9ad3//S/Xv16Dc9f3338fPWz8aRU7Nl0pvEqn3P88p+JcguzFxBDelbJK5nnfvR//fKPGvatp5JD30AJSg2y5DIZ3lCCfUrzAqOlxu6lSDxOxBJW+/LbVZalmfMPtHT0uAfofy05Nq70WtbmqNhJ9tKt6nWq5EmVfRHCGDaw4OGV6Sw7ITLgsJ0Dr9KkQrt4xAq/ZlF1iBjTlCs6YNyDVVx4pmlvrUC7Bi2wGq0BDKJcGL+tYdji6jGCGA3PfjJV18cDGJo9jZIon4vQMR4wPojRjKzBYIkgwUasYuTGIsrB6c5ciYIqi5XLDkuMmAucxqjQ56BmuagsNSh3b6lRexXpebdP2mLhGPyKJjMZv22EUKwppChX/3v95ear6ZS4O2+lDSHPCrrtyLMBhGzr5fqdOkQVH0Q+CxLwxG0nhlyQpjq9Nvzb0F0Nk+t3N18N85DP0tzxyRFZcDo9GA+jQXRI80e2GwpqlwadAvw6U4LJXZI+xCKc6e4ahlEQDsGhpXPWkbrbGUAYbLzxpJA24tidiqTqjWEqculYwQfTAeK9yKJpBMp5/R4s4HLtmhsx6vaZmrUAsjwIUp0wyjwsWkEEOo0ePdOtnx5tp9OwP2JRCO9DAEHW3ty6jDUtJtGRiXV1uqHQUTVXec5Bqnmw18+X08D9QuoCIakWuWiqESVgQvfOlYZQ7jI/vdvQLN28Xb/333+5/if8+Pzh482vZNuUAm8YNw4M6SRVxoVL2Bje5zQRDqAk4pCed8eGFNRVZx6g20M8JXQ2Tw/3hJATSBTidPaCDQWlRHTQvCAWFW+WjIWFy/Fp5DWnI00+y3bnxQLrCVsJVTRlqrZBUrNP3rZ22AmqP2qZD2l217rvNTGUbNLQ5jTIi+ZaxHH60Jq0j1vUKk8ta0DroRhzjTsoRFHL2i+HZ8wyOqySZ9vW7iNvzYZwZXbmQ+KUY+TPiepbf9PMANCD2qQcs3p5+MWlXAhTgBl+sV6SYoDdAq3XdaN2yoXz/UzkyzTJhdUFw7ZnzBxIBkrM9wy/+RXgm46+2qszsSTdxPlZGkM+mKRNVKfN86T9S34SyayYm7jdLTTHVGjeTikVzag5aMzq2vP6Mj9HwI08QjMMW9AMigIQX0DPecXOxpN6fG7swr+Cm1s7uh8oree8lKjYFqqPmiglyxXXPdKztNSbBu7MvMHU5qtM+EE+iSJpX13pmSDrDZbLOJqQ62khvHPwHnibofCkWtcRDFP/r1dfN887VXQL20jdfqAhLm8a/HnwaqJFlqSYQ1jVMnfHhxXlaFwcE/dhC83INtJbsWisgUf7tmcJafDUwf8Oq2e/jJqUHh+FSmgQm4A3zYWsk+5AbldhgZma0SEBBfqg/eD5gTuyCEuP+2J93CY0277oGpSjwDNEcW88OoDcH9VXlAgM1a2j9tH+ZEULuLdqe7tqYpKdXBaT3Bkyap3R6BuI8bzut6BOQqBgidEgL0k/98iP9ENfpsdXqgi1LlYHlRP9FtZZG9HrNqX1jYenuo7qPHztjH4nvkeb+BLrTa21N4KkHEJfUJwXkjrf4Sp7TCYXD6JJhEMMXRScPXWB7yzsbZ1hcJ2ufho0nQ9eP6Od870YQvz1I10syyFdcz6OYEL3T9u/OTcAEvpDQmJAPw8Z9IvMQhHifPuNJzkuiyjY6BKY8sLM43R6+xj2zVd4+V0b+HXqNHcDKDlmtADFbu0pvL4O8lXsVNXgI9ZhuXDwN7HmB0wyPqfFBzzK2FdI+OYFfsrSO5FcR0uuSTgQBSRigvvxRoAr2Qe/isRIaXfcXbQss9M9ddvwX8d02nw9AwJKylmIPfyOia/tqJCQch6aX8v4qpl1VKjJx0uWFs+yD14wzFrqYUjjYlCqsx7QRc1Bq1WiPHhigPLypo9oPrd2F1z0kT5kzujnqmtwWygyCVma4nH11PymlTlSx+CeSsrMb4sPzLxd69vaBN5BMhCrRR108VBgwXm5bZ5IsvKip4XoHuIgB+/LpKvCOyZhqdh57y0HNUC/ZUelqRzwLYyx+fNR7ziie3WMSc2fyztkWlqiBlH4YtcrFqrisl25Rwe4F07LPKTUeCuUxllD9iG5OeI7NljzjYMELyNQ1ROecUkeSid+5mjXAQ6Tu73qodmiBVptvra4y9Qd7KkRNrQa4T+ubj5++IgpNIXl0mN5TypTqOiwn/mIVu9TiD837INXwhut1iOXxk3vf/mb//kLZPK/Xn+6+npVJdUS+62qgVLa+arAoEI/+2Ol/T2NEtpFEd5zRKJ8Hzy67y+CKPF9GYHQpeOMTtf5Mrf7LputMF25ph4rFPkEIkaqVfp+mE5839ZmukEY+oGcYpnNJhXiHEzoPKCzrFj2T896L84rywtyMvp7JyBL6pl8/Gy+CICqDk1S6/0QSnyGoxeBUZSnwXlxMJkos1yKslK/ABMnEeaqi5xMv3B6jlmAut6dr/MDbNMFgaWxfIl1pJI33pDqUWYrgaQUi+54SXvSPm7G6SSINR7aI0daSVWKKaeiJYIfedd/yGluGAWLNAmbkBgAjPbZ+CTojSfHPWkitg/d9wGaB/G0yX5BhHzPYrVsdtvdk063fdq8VxAlbkg46YVDDPSABy4Qf8/n6MxUG7VX6+AbdMRQvG3OYwYal6m2RaWtsXnxBtQVRWhgend5m1zgbwO26sxr/DFvgtMsGtiMl3TK5K9B2V/Vzgk7EoUIN1SFxGs8RCFkgiHQOxFNenEMvE6MXMxBHMLrEJQiKmJx+e7q5j19cnH7KM5uH4P27eMZ/C/68Hxy+zgO4fkY2sbwv4BnaDs7gnZx0WIAACkv1vRgGANyf09gQpNiYHROlo/IpUIsmqvIycEWNXOsvEJKm8ZpNvihc9I97fXPjXEwuZvRJY7BD9PO9Gh6YjwjvLcAa5w+NvPoD4hCBuM0C0XWhBbuHqfhGkYsgkcmdNA5bbeXj+d4ejOLkkGwKtJz2B4hxjCDSRwslhYi5fTuH5wePNgMh2sajuFOuIyTA9AwyimEmMYCAAZxNEuaeFkyH0yAzSI7N2bBctDp4nI4pvmQwTv+0GECoN9XeRFN100poAHtneZYFA9CJApVoKko0sWg019K2uYdZ94l4oiUtmqV3EWWCEWSe3SciQVR1XXxUdHVrY3uuF3s3Fqzq9aMg7GIt2hHOt0TmriLDRr32+0/S8GsAHLiYLwKUScwVpkApRtRMgdFKEDyJNJBBzUljaPQ+OFsEoixqOnEwxyWVGObGYSkq3zQR84r2SLbKjr05ZSmHZ10g7NzA8sqTTyj4BOJAVosnsS41tTp9Pj+QU5JwatN4/RhIOI4WuZRrhOKy6yyHNZZgncDrnAnejSNm7MsCoGb8LOJdXU8dwOliFcLiGogXhVBYXWdRZTwJxCdaWbbUslOFGE5x/COrqh1rnSOdLbgzG1OSiblq2yK1/GeIIpZAuAmsQTmtDrt+pYUZ0JMO+cblNBhwoYylGyaR2GI6r0lM148Wsyc/H4Ga1eqcw57JprNC/mSjn9HpKZRMUBqgZega6C1clB7g4pLMhbE3QBi0kGn1dkYsYT+P/gKzED1aXyUm6JIdYZHyXJVDMnf0pHZCBU4RgCMjMS+21YTIISGGWrb3QfgvOB3Ak45iyaDIhiv4iDDd6lA+QLiJ01J6Guc8xoyZNGkGh91jk9Pxjz1LwsBPtLS1LUHQ+0npXe7NQ30ynhGABctZbcv2FaRBb+Yd/4bnwCzCQpZkkvuG+O8iZyP8E6MC7nZotBrgPNtXAIy1AIPcirgV6J1gRQxYLkDLi/m3UtKMSSSfYipg06FcBDC/O7lRRjd86mF15B6AIuB9tHSfHDXALMGflMSMqmQHeNzIOHDc/+ICUcGjDsbzye87njSMFj3Ly+WtAjVFJp8vbGBLDlF7ADamYQALOwf74N20VoCT4AKYhHTvsUIiS4CnvIC+HwW7GcBgkAg98yIRbBsQFAGsQGgOwOGgNo2SRDEFyl45DFi2Qee9Hv7FuX2Pv5/KseMeY7iKSqOOGJq+6GcC7+DEjFAjRGjgBfVYwbsTOM1f44DHUUWRHEDjy4ARTTiDTxUTe+Agh/6Z+BDQA4peNqoWHsN9+RYdfNWgaZ2p9toVcvVgNPnPHuAd2D/TXrb4LqnZRvCmQRLgpOEtWbMflR7a5NYeVFWkUsXbwgbcNQKmx8mPSHEpI7Q5LS7kz4DZv/qdtpO2/jktntO0233jV/g55nxD3qERuNfJSKgYfczqW1KQcg8lTxRaix15RuU+gUVGfekiuC2w//PAAFcjxVcU/eLljQAui4r0806cyE9MaKKhrSBFhUPNUJphc66jKFurXgOzydLT9MhsVyNt/bAToMnn9E+dNlOECGgHuQyGuQzGugpvEa7gZEF/YaIeIkiAq2ksy1qrPBFdKQfISuFLqFx2R60227baBn8cNHiITw8oJEq7GkoHlUN0ibJjYebc1xtSJLaTuN30QqI/6wSF5xz05LA/rww/oQ3fUPDuzQgp6HME2+3XeFnI0nx0/pjaEWhfV6NBwX7jF/o3qr62MPDg/vQc9Ns1uq2223UwFtTm0B+j+7kZCIc3Jo/hCc90Tu+NR1jDJzDlu4R7khs4dNwbBPH4153jG2zDMJsbOp1+51jaHrW0cE74QT9IYAMKZlhnc0nVYcp363WsNw0RRQQkgYFdWfKo8iWdtif7IeisElDiM9fROSM9xCBwzG6ZLf2F4DmfY0Xy328QJXhUUaJZIBITHkGQidIJxLJvlwBVhxLp4iKT5HBMRv88Qkiz9d9gI85hi8EmzaFNPbS8J9JBvTblfvrd2T7CVMbdEmCqyAL/THazCBbM0C548irINeOJQv2AGGZx6KQ1wnkhxdeG1KUpRDhu2QyTzN8RduBFx+meJbsQEaUFx/RgXvNLr9dQ55OL/LvD3jtEjb5pGvMAHJvONKVGHewV3iXv+JRJ8THaWYVrZO2fXhrAj2HVvFneHGL9EP0KEKrg6fK4W9U3T1ybs32ranvobU3AQChd4m08E0Ol4PiJnVoQykd8azho0M9I9u7fDxELTAP1xY1MWD6swh4QQu2n8X3TpwimDlBUWQRWEmR20+sOQwXbGK53ycQbRdCbvnPv1m0xXE2g6YSrsXThuU3KCMjnRpfKMJ38fpbJHJLW8wWsZuL4p1qsaovtCRQRlJ9ACJi1a4+aYjp/blGHN90xO8scqDMwcq1IgvFB/sWNGAOjPRwiMtnVhIuJE6xsGDIBQ6wnyQjFmB2sfWQWi8vIS2IphbVxBHGEPpH9oUXFDZCh7dDGEGnJLTOAvOo5xrmMK7Z2YE8ydmqi2HqVSqAlg63iPcn69akFqU1hoFNEOLdYila5+qtifWjn9JHUInhrYnhASmHfJi6FEwcup0TeGYVw5cRF3FvTTDjtlqDV1d3zN4Du0KQkKW6UbF4CMDPQOwA/+lx0HbW8D+nL3I5RyZ4akUHAx804NNgOp4CVQ5HOmT6j7uixzjr4Q/tKoyAYOfvRGASZWD9EIXJIyzEr8P2yJmsB2urbOiMbCer+rujEpduHxY+0sBrSv7YcdYd57HrrLuk5kPXdYE2CGxyhx5noIc+vY+UPDfww1CRGISgAKN1x2aA+Ny1dQ5IRHZzoHusofi8rVRhFjyUOgWK+4au7bAmarpDERFqD0cr0npqA8jAVQPo1ZLD0MhB1AImh5tJZdXHUQo3qc94lOHJbcqqzXcsJCgHTGihpgC61PvG80orXbGzMtw06Fy1E7aU9iG6HBXxkIt2bZCetm0OvfSqsQoNaLPrwPNs4t3ymRAQz7eS/n7z8X26WEJKkRQWDofekm/IKXlqBBN0vJ91LqHzrjGJP0JTPAK7413yt2T6/qcsgtDCrN+V9Qb6gO2i/eOtiWkOaY0Mv3gWubQddoMcC/DF0Xyem8fRBC8Vk5fjKhaCP+zYNtioGP9MieU7ETih6M89zwOG7TIkwFCchfwspal2FrsxJxh5FeFD/DmCvVoTX0VuHXHAN8lhsy5oy9AbshJ6DtEzGppnhFcbEp1CdlvN4G2n324RddcfqbsysTUJJXXx0PeCu8RD4UbiVaOGyajiQiI1GyOOumJTDJJs0Av0vSQohP+jPOIE4Swt6qlJgIRv18DKlPSW7rLutuw12+dQvO6oeAPNHy3sgvH897+Hmr1ji1dfY9MyP7I9ZnGAJSaTRp4JzTCnBkP6BcAxxO8fTY6FZvJKudTEQ1G/J5XM+NHY0iWw2wNjYyfo+S+yA6vC8m6lJ0kExsp7Lj8aFKVCeHt2qtU4VPJ7ytHrWIteIXSu55JyLNWc9tVfpjJ9k8E/Rr7j9gtrHXOugbAofA9kLQZD92M594zh9MU2DlTH0fOWDlAp+TwwLE6mhvSL5KHF4Ecb1GFS0eWkXCWelNrsyYjsHQHRMljlApxXPWQ/J2Fh06aQykRkqxAAct6AXUTgqJL0QXeNcpm6d1SJBJu8KKl7NwdhNLUMw2518CsLOZm9b7XhJbBLr+4iJaHlihA8yuv07xLwUjjmA/oKC7HWOBXk62SihfZUYC29fR0qbwwIZg8PZV6jqb7ipqpQeLWYoGzFo2U9Jtj0shv9+xwsSVHHSl018QJMi+Vdi+9zrBqT35Q3V9I7u5jjl9Z0G8pSOzYQnJTSTpty6kw756iqzeKOhZ1t1tmHlRbgA6NZLkPXNTUEohDsumRyXZlQ7B4DOa9S1HMtltESUBV3clog3/QMtLJqZO7J75DNt/iPbth6dKAKRSSITEz/g8ClArEP7raAa4qE1bGa5n+/Cuqwtd1V39x8dQ4Mx2tmXRVe0P4FUvJYVDk7fllTdtYJ0ZodyfHVeYKyPBpHgzC8wr828onuUQhUzMkc64jg9yyIndQ+dif0STFRI2VZY8oOOFTjlGCeSg37vFqMoXs70LfPa9WRpcgwcMKKkQt2zbKbEsJbNGrniuHGc4WMEtsumiBYvFO4VJGfNLJPyjzJDfL8mpGstos0b9IpbBidFx0DuLpgXCsiKVX+DjaoZP4VA13xqLKTO7hE0i0ltt+svm5Rv3lJ3q5yRWB4aX0oIt+TQFWudw8SjOWzwkI34rzv5ngbESJjaS9VC14RUvpRxZn48SaElvQtV33rWIl4ML7QvTD6y1L0p6gq44szZJAmbW/pF78x1lPaguEKbWxVTw+1Oqg0Chi+YJhDY9BAyDEYfpz1NwKsnSelUgOf67v9nE5vVS3+oiXvEZnyW4Anc5VERW4ODHNhOoaZZtEsSvCVb3wYsZgWyL90Oo0mURAbYRTMQEPPjcNHI6Oii3G4NlZLx1gHD8b79/9j0F8EPXxEcFRgAGg99wTeuEgDr123Da9jyBHufKxf+GpcG4J26OHIHt6HHbfvGB0c3nZ7I4SItRDsGUIDdh1Tl4MwoX/YczuygdbkWTC2Sy99Go3PHbdzjD1d9+yUVjjBGV35PMKlqtqLXA8n43wCQrOr1063anSPutWwsrnntvsSYX7scmuvV7YSXsfl4rTuk7kAFUPmIBWnCpw55+vWfihm0Nc8Q44Gy2WWBpO5vyBeIiupFk6A2nXsnx1DAw2kt4959S3Yr4OukXaClD0jGHktj9lHkgQ+9ZFqKdZ+d6SN8/H2nY/6lSZBTMt0ACL/8ScE8mRmUoGQbcx2ZFkfJW+ipjKXOkTJKfwEtiCh+HV1jB/aISJd95gxOSsxUWiBgpDkuvKtS32nsougduQLrVAnhbTptItvJ32pi6RPPdlF0NTA9hHJ4YRh0Kwj4kaSFoioyR/75epj+wT/fK0Bns6gOxd4JxG47vY6xodo5hqdc0N9s5fTvW2QLOzVhUjoLx8HGdaY4ZcwwNegp4FYz/htld2LNX3mTHd6RchBomtqUrkXGTgjkfuPaxL+EGV5xtw/1VjY6/LLyfEWd9tEGX6GOHq2D6oPI/S/8qJdkayeu4ORffD/JTAEiPdZAAA=")), "<V3 replay>", "exec"), {"__name__":"c05_readonly_replay","__file__":"/root/ros2_ws/Replay-C05-Preview.py"})' "$@"
+}
+case "$target" in
+    --replay)
+        if $health_only || (( $# != 1 )); then exit 2; fi
+        if $check_only; then c05_replay check; else c05_replay serve; fi
+        exit
+        ;;
+    --replay-export)
+        if $check_only || $health_only || (( $# != 2 )); then exit 2; fi
+        c05_replay export "$2"
+        exit
+        ;;
+    --replay-mark-copied)
+        if $check_only || $health_only || (( $# != 4 )); then exit 2; fi
+        c05_replay acknowledge "$2" "$3" "$4"
+        exit
+        ;;
+esac
 practice=false
 if [[ $target == --reviewed-full-practice ]]; then
     target=--reviewed-full-race
@@ -389,6 +411,9 @@ elif [[ $target == --reviewed-race || $target == --reviewed-full-race ]] && ! $h
         echo 'Another C05 task is active; reviewed startup cancelled.' >&2
         exit 7
     fi
+    if $practice; then
+        c05_replay prune || echo 'C05 camera cleanup did not complete; continuing practice.' >&2
+    fi
     diagnostic=$(gzip -c <<'C05_REVIEWED_PREVIEW' | base64 -w0
 """Expose readiness in the V3 dashboard while retaining the reviewed start handshake."""
 from hashlib import sha256
@@ -715,12 +740,15 @@ replace_once(
                     reason = 'IR 讀黑 ' + str(ir)
                 elif guard_state.get('ir_locked') or guard_state.get('boundary_latched'):
                     panel.phase = 'review_ir_retry'
-                    reason = '四路讀白，Guard 尚有鎖停紀錄'
+                    reason = (('已安裝全場 Guard' if scoped_guard else '等待切換全場 Guard')
+                              + '，鎖停原因 ' + str((guard_state.get('boundary_event') or {}).get('cause') or guard_state.get('reason'))
+                              + '，IR ' + str(ir) + '，逾時資料 ' + str([k for k in ('ir','guard','motor','torque','odom')
+                                  if time.monotonic()-received_at.get(k,-1e9) >= .25]))
                 else:
                     panel.phase = 'review_check_failed'
                     reason = 'Guard 或控制來源未就緒'
                 if reason != display_reason:
-                    print(reason + '。暖機已保留，確認右下起點與朝向後按 R 重查，Q 結束。', flush=True)
+                    print(reason + '。暖機已保留，啟動條件就緒會自動重查；全場 Guard 實際讀黑鎖停請排查。R 手動重查，Q 結束。', flush=True)
                     display_reason = reason
                 if not select.select([sys.stdin], [], [], 0)[0]:
                     continue
@@ -800,9 +828,10 @@ else:
         "            display_reason = None\n            while preflight.returncode:",
         """            display_reason = None
             timeout_retry_used = False
+            next_auto_check = 0.
 
             def recover_prestart_ir_timeout():
-                nonlocal scoped_guard
+                nonlocal scoped_guard, timeout_retry_used
                 clear_since = None
                 deadline = time.monotonic() + 7.
                 while time.monotonic() < deadline:
@@ -837,6 +866,7 @@ else:
                 else:
                     event('prestart_ir_timeout_recovery', dict(result='stationary_conditions_unconfirmed'))
                     return None
+                timeout_retry_used = True
                 event('prestart_ir_timeout_recovery', dict(result='restarting_scoped_guard', evidence=lock_event))
                 print('四路 IR 已連續讀白且車已停穩，重新自檢一次。', flush=True)
                 result = subprocess.run([sys.executable, '-B', '-c', """ + repr(guard_program) + """,
@@ -861,13 +891,22 @@ else:
                 if (scoped_guard and not timeout_retry_used and guard_state.get('ir_locked')
                         and lock_event.get('cause') == 'IR_TIMEOUT'
                         and lock_event.get('approach_was_forward') is False
+                        and time.monotonic() >= next_auto_check
                         and not select.select([sys.stdin], [], [], 0)[0]):
-                    timeout_retry_used = True
+                    next_auto_check = time.monotonic() + 9.
                     print('啟動時 IR 曾短暫中斷，正在確認四路讀值與停車狀態。', flush=True)
                     recovered = recover_prestart_ir_timeout()
                     if recovered is not None:
                         preflight = recovered
                         continue
+                now = time.monotonic()
+                pending_input = select.select([sys.stdin], [], [], 0)[0]
+                if (not pending_input and now >= next_auto_check
+                        and ir == [0, 0, 0, 0] and now-received_at.get('ir', -1e9) < .25
+                        and (not scoped_guard or not (guard_state.get('boundary_latched') or guard_state.get('ir_locked')))):
+                    next_auto_check = now + 9.
+                    preflight = guard_preflight()
+                    continue
                 if ir is not None""",
     )
 
