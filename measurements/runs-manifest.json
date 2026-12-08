@@ -1,0 +1,50 @@
+[
+  {
+    "run": "20261208-234741-871-41256",
+    "camera_frames": 629,
+    "duration_seconds": 239.98596787452698,
+    "pose_samples": 176,
+    "route_updates": 210,
+    "contact_markers": 12
+  },
+  {
+    "run": "20261208-235425-023-45008",
+    "camera_frames": 413,
+    "duration_seconds": 166.65023803710938,
+    "pose_samples": 114,
+    "route_updates": 145,
+    "contact_markers": 19
+  },
+  {
+    "run": "20261208-235901-495-18220",
+    "camera_frames": 343,
+    "duration_seconds": 132.6864528656006,
+    "pose_samples": 95,
+    "route_updates": 118,
+    "contact_markers": 13
+  },
+  {
+    "run": "20261209-000314-479-21752",
+    "camera_frames": 358,
+    "duration_seconds": 132.74726700782776,
+    "pose_samples": 93,
+    "route_updates": 117,
+    "contact_markers": 15
+  },
+  {
+    "run": "20261209-000902-834-51668",
+    "camera_frames": 343,
+    "duration_seconds": 127.4335560798645,
+    "pose_samples": 89,
+    "route_updates": 112,
+    "contact_markers": 9
+  },
+  {
+    "run": "20261209-001629-814-37316",
+    "camera_frames": 560,
+    "duration_seconds": 223.22729396820068,
+    "pose_samples": 161,
+    "route_updates": 197,
+    "contact_markers": 16
+  }
+]
