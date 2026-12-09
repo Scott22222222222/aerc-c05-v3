@@ -108,7 +108,7 @@ if $check_only; then
         docker exec -w "$project" humble bash -c 'printf "%s  c05/yellow_contact.py\n%s  c05/half_planner.py\n%s  yellow-marker-guard/guard-profile-candidate.json\n" "$1" "$2" "$3" | sha256sum --check --status' bash '8966e604b7c4873e6b2aacbb968a6e77613bcb0ef656a88986ef445b4f09a1eb' '863c11b162c76a756976a542156dfe5044b4be32d903e8d7e8bef44fbc654761' 'e42a1cc02cf93b5b799b0dcad8b59ea87661783cfc5fbbb7439bc7bac11663fc'
         docker exec -w "$project" humble bash -c 'printf "%s  c05/world.py\n%s  c05/half_paths.py\n" "$1" "$2" | sha256sum --check --status' bash '8b8c3469b82350c260e1099a7b8a3d287a1bb281759faa5c9e0306fc8c78553b' '09d8e554470d6219f13420d51816c739b5743212edd72229bb3be8904f2c9f70'
         docker exec -w "$project" humble bash -c 'printf "%s  c05/planner.py\n" "$1" | sha256sum --check --status' bash 'f050425f41253ea3eb44056a3322c7871cc53830b8043518829c9387fa5611d0'
-        printf 'C05_FULL_CONTINUATION_PROFILE cruise=0.18 moving_yaw=0.38 pivot_yaw=%s yellow_straight=0.18 perimeter=whole_vehicle yellow_handoff=white_lower batch=grouped_score diamond_input=raw\n' "$(if $practice; then echo 0.38; else echo 0.42; fi)"
+        printf 'C05_FULL_CONTINUATION_PROFILE cruise=0.22 moving_yaw=0.50 pivot_yaw=0.50 wheel_cap=0.22 perimeter=whole_vehicle yellow_handoff=white_lower batch=grouped_score diamond_input=raw\n'
     fi
     printf 'C05_PREFLIGHT_OK %s %s\n' "$mode" "$project"
     exit 0
@@ -581,8 +581,8 @@ if full:
     replace_once(
         "            cfg['half_field_practice']=False",
         "            cfg['half_field_practice']=False\n"
-        "            cfg['cruise_mps']=.18\n"
-        "            cfg['practice_turn_cap_rps']=.38\n"
+        "            cfg['cruise_mps']=.22\n"
+        "            cfg['practice_turn_cap_rps']=.50\n"
         "            cfg['white_lower_diamond']=True")
     planner_bootstrap = planner_bootstrap.replace(
         "source = raw.decode('utf-8').replace('\\r\\n', '\\n')",
@@ -714,7 +714,9 @@ full_guard_prep = """                nonlocal scoped_guard
                         if sha256(profile_bytes).hexdigest() != 'e42a1cc02cf93b5b799b0dcad8b59ea87661783cfc5fbbb7439bc7bac11663fc':
                             raise RuntimeError('Scoped Guard profile changed; full-field start cancelled.')
                         session_settings = json.loads(profile_bytes)
-                        session_settings.update(speed_mps=.18, turn_rps=cfg['pivot_turn_cap_rps'])
+                        session_settings.update(speed_mps=cfg['cruise_mps'],
+                                                turn_rps=cfg['pivot_turn_cap_rps'],
+                                                wheel_speed_limit_mps=cfg['guard_wheel_cap_mps'])
                         guard_profile.write_text(json.dumps(session_settings, indent=2))
                     copy2(CONFIG, dest / 'settings.b3.json')
                     switch = subprocess.run([sys.executable, '-B', '-c', """ + repr(guard_program) + """,
@@ -733,8 +735,8 @@ full_guard_prep = """                nonlocal scoped_guard
                         if (guard_state.get('ros_time', 0.) >= switched_at
                                 and now-received_at.get('guard', -1e9) < .35
                                 and guard_state.get('ir_fresh') and not guard_state.get('forwarding')
-                                and guard_state.get('speed_mps') == .18 and guard_state.get('turn_rps') == cfg['pivot_turn_cap_rps']
-                                and guard_state.get('wheel_speed_limit_mps') == .20):
+                                and guard_state.get('speed_mps') == cfg['cruise_mps'] and guard_state.get('turn_rps') == cfg['pivot_turn_cap_rps']
+                                and guard_state.get('wheel_speed_limit_mps') == cfg['guard_wheel_cap_mps']):
                             print('已收到全場 Guard 的即時狀態，正在檢查起跑條件。', flush=True)
                             break
                     else:
@@ -1229,7 +1231,10 @@ def patch_operator(source):
     cfg['practice_no_time_limit'] = False
     cfg['survey_course'] = False
     if task == 'reviewed-full-race':
-        cfg['pivot_turn_cap_rps'] = .38
+        cfg['cruise_mps'] = .22
+        cfg['guard_wheel_cap_mps'] = .22
+        cfg['practice_turn_cap_rps'] = .50
+        cfg['pivot_turn_cap_rps'] = .50
         cfg['weights'] = 'weights/bottles_c05_5class-055ca41ccf1e.pt'
         cfg['classes'] = {'blue_plastic_bottle': 'blue', 'green_plastic_bottle': 'green', 'red_plastic_bottle': 'red', 'yellow_plastic_bottle': 'yellow'}
     cfg['planner']='three' if trial else 'race'""")
