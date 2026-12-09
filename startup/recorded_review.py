@@ -90,4 +90,8 @@ def from_dashboard(directory):
 
 
 if __name__=='__main__':
-    from_dashboard(Path(sys.argv[1]))
+    directory = Path(sys.argv[1])
+    from_dashboard(directory)
+    if (directory/'dashboard.jsonl').exists():
+        from baseline_review import compare_session
+        print('Baseline comparison:', compare_session(directory))

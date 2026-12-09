@@ -1,0 +1,11 @@
+{
+  "parent": "99e4e5fdca1ac274a2e071153ecb53d9153e9e148b26ca4f42af8ae01df8042e",
+  "launcher": "d5e9ce5c158c4015e754f80926c741d5ceec75049ad5d1ea05bc1fce10a979a4",
+  "model": "055ca41ccf1eb428366a67d10da2897a142274ee5927739bd74e05721d7e7b0f",
+  "left_offset_m": -0.06373262069945135,
+  "validation_files": {
+    "blue": "calibration-20261209-191154-234-local-comparison.json",
+    "red": "calibration-20261209-191746-755-local-comparison.json",
+    "yellow": "calibration-20261209-191832-235-local-comparison.json"
+  }
+}
