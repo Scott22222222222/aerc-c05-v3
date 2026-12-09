@@ -1,0 +1,9 @@
+{
+  "status": "offline_verified_only",
+  "camera_cell_m": 0.2,
+  "sha256": "7ac651c83413d6a5f5ea72726e11b09408452aba058f2805f216e8af5cb502b1",
+  "tag": "v3-map-exploration-20261209",
+  "rollback_sha256": "9e015962b9aa7b0028734a8536e6f13f77054e9425404f0aa8ffc8f34f0adfbc",
+  "rollback_tag": "v3-central-line-overlap-20261209",
+  "race_seconds": 60
+}

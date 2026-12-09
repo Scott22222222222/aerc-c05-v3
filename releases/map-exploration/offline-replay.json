@@ -1,0 +1,64 @@
+{
+  "run": "20261209-215604-846-9628",
+  "blocked_pose": [
+    0.48174032043886417,
+    0.6767731583092018,
+    2.427235366898128
+  ],
+  "last_clear_pose": [
+    0.4916375262128174,
+    0.6690604900891832,
+    2.5402370711141313
+  ],
+  "early_route_from": [
+    0.7287716162185534,
+    0.5692057897020528,
+    2.6223479827218736
+  ],
+  "goal_xy_m": [
+    0.6000000000000001,
+    1.0
+  ],
+  "gate_approach_representative_command": [
+    0.1,
+    -0.38
+  ],
+  "gate_approach_forecast_output": [
+    0.072,
+    -0.2736
+  ],
+  "already_blocked_pose_does_not_move": true,
+  "narrow_entrance_had_no_clear_new_view_at_recorded_heading": true,
+  "next_goal_xy_m": [
+    0.8,
+    1.2000000000000002
+  ],
+  "target_count": 0,
+  "approximate_camera_cells_at_start": 68,
+  "cell_width_m": 0.2,
+  "diagnostics": [
+    {
+      "stage": "unvisited_view",
+      "from_sector": 1,
+      "to_sector": 2,
+      "waypoint": [
+        0.6,
+        1.0
+      ],
+      "kind": "arc",
+      "estimated_new_view_cells": 10
+    },
+    {
+      "stage": "unvisited_view",
+      "from_sector": 1,
+      "to_sector": 2,
+      "waypoint": [
+        0.8,
+        1.2
+      ],
+      "kind": "pivot",
+      "estimated_new_view_cells": 11
+    }
+  ],
+  "hardware_tested": false
+}
