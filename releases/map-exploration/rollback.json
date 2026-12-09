@@ -1,0 +1,6 @@
+{
+  "verification": "Raspberry Pi stationary preview passed",
+  "sha256": "9e015962b9aa7b0028734a8536e6f13f77054e9425404f0aa8ffc8f34f0adfbc",
+  "tag": "v3-central-line-overlap-20261209",
+  "live_test": "Opening replay completed; later left obstacle clearance stop recorded"
+}

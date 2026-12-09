@@ -1,11 +1,15 @@
-*
-!.gitattributes
-!.gitignore
-!README.md
-!c05-start-v3.sh
-!/models/
-!/models/**
-!/releases/
-!/releases/**
-!/offline/
-!/offline/**
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 本機工作檔與輸出
+build/
+*.log
+*.local.sh
+*.zip
+
+# 原始錄影與逐幀照片留在本機
+C05-Recordings/
+*.mp4
+*.avi

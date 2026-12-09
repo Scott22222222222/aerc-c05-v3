@@ -1,0 +1,79 @@
+{
+  "run": "20261209-231514-782-17972",
+  "method": "Guard command and kinematic opening comparison",
+  "measured_motor_limit": false,
+  "wheel_slip_modeled": false,
+  "hardware_tested": false,
+  "stale_command_rejected": true,
+  "overspeed_rejected": true,
+  "mapped_ir_stop_preserved": true,
+  "clearance_stop_preserved": true,
+  "trials": [
+    {
+      "name": "installed",
+      "cruise_mps": 0.18,
+      "wheel_cap_mps": 0.2,
+      "yaw_cap_rad_s": 0.38,
+      "ideal_one_metre_s": 5.56,
+      "ideal_stationary_90deg_s": 4.13,
+      "combined_linear_yaw": [
+        0.17110266159695817,
+        0.36121673003802285
+      ],
+      "opening_targets": [
+        2,
+        0
+      ],
+      "opening": {
+        "completed": true,
+        "seconds": 9.15,
+        "peak_linear_mps": 0.18,
+        "peak_yaw_rad_s": 0.38
+      }
+    },
+    {
+      "name": "straight_only",
+      "cruise_mps": 0.22,
+      "wheel_cap_mps": 0.22,
+      "yaw_cap_rad_s": 0.38,
+      "ideal_one_metre_s": 4.55,
+      "ideal_stationary_90deg_s": 4.13,
+      "combined_linear_yaw": [
+        0.19329073482428114,
+        0.33386581469648563
+      ],
+      "opening_targets": [
+        2,
+        0
+      ],
+      "opening": {
+        "completed": true,
+        "seconds": 8.15,
+        "peak_linear_mps": 0.22,
+        "peak_yaw_rad_s": 0.38
+      }
+    },
+    {
+      "name": "speed_candidate",
+      "cruise_mps": 0.22,
+      "wheel_cap_mps": 0.22,
+      "yaw_cap_rad_s": 0.5,
+      "ideal_one_metre_s": 4.55,
+      "ideal_stationary_90deg_s": 3.14,
+      "combined_linear_yaw": [
+        0.18615384615384614,
+        0.4230769230769231
+      ],
+      "opening_targets": [
+        2,
+        0
+      ],
+      "opening": {
+        "completed": true,
+        "seconds": 7.8,
+        "peak_linear_mps": 0.22,
+        "peak_yaw_rad_s": 0.5
+      }
+    }
+  ]
+}
