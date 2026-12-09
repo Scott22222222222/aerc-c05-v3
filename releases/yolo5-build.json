@@ -1,0 +1,13 @@
+{
+  "parent": "82f6a22abbb3bf51d079150836b9fa3f26c60481c0e152afd8ff393c3fefc472",
+  "launcher": "62222ee06c6639a08c2c0c9682159437aa3ad1ece9c947ff6cdabe7c39c71d0d",
+  "model": "055ca41ccf1eb428366a67d10da2897a142274ee5927739bd74e05721d7e7b0f",
+  "model_path": "weights/bottles_c05_5class-055ca41ccf1e.pt",
+  "expected_names": [
+    "blue_plastic_bottle",
+    "green_plastic_bottle",
+    "red_plastic_bottle",
+    "yellow_plastic_bottle",
+    "fallen_bottle"
+  ]
+}

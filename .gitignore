@@ -3,3 +3,9 @@
 !.gitignore
 !README.md
 !c05-start-v3.sh
+!/models/
+!/models/**
+!/releases/
+!/releases/**
+!/offline/
+!/offline/**
