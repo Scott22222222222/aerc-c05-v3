@@ -1,0 +1,88 @@
+{
+  "run": "20261209-223530-493-42236",
+  "first_red_with_multiple_observations_s": 4.5,
+  "marker_exit_snapshot_s": 11.47,
+  "blocked_s": 38.12,
+  "blocked_pose": [
+    0.39860318580992393,
+    1.2093007655092396,
+    2.926389606791087
+  ],
+  "recorded_upper_return_rejected": true,
+  "comparison": {
+    "baseline": {
+      "lower_contacts": [
+        4,
+        10
+      ],
+      "lower_points": 3,
+      "upper_contacts": [
+        1
+      ],
+      "upper_search": [
+        {
+          "stage": "batch_search",
+          "sector": 2,
+          "remaining_s": 34.33,
+          "available": [
+            1,
+            14,
+            16
+          ],
+          "rejected": {
+            "no_legal_leg_in_budget": 4
+          },
+          "reason": "upper_yellow_sequence",
+          "targets": [
+            1
+          ],
+          "points": 3,
+          "moving_s": 13.15,
+          "pivot_s": 0.0,
+          "total_s": 13.15
+        }
+      ],
+      "view_xy": [
+        0.8,
+        1.0
+      ]
+    },
+    "candidate": {
+      "lower_contacts": [
+        4,
+        10
+      ],
+      "lower_points": 3,
+      "upper_contacts": [
+        1
+      ],
+      "upper_search": [
+        {
+          "stage": "batch_search",
+          "sector": 2,
+          "remaining_s": 34.33,
+          "available": [
+            1,
+            14,
+            16
+          ],
+          "rejected": {
+            "upper_left_southwest_return": 14
+          },
+          "reason": "upper_yellow_sequence",
+          "targets": [
+            1
+          ],
+          "points": 3,
+          "moving_s": 13.15,
+          "pivot_s": 0.0,
+          "total_s": 13.15
+        }
+      ],
+      "view_xy": [
+        0.8,
+        1.0
+      ]
+    }
+  }
+}
