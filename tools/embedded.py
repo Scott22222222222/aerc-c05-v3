@@ -94,6 +94,15 @@ def read_launcher(path):
     return path.read_bytes().decode('utf-8')
 
 
+def read_source(name, embedded):
+    """Match the embedded text's line endings on existing Windows checkouts."""
+    path = SRC / name
+    data = path.read_bytes()
+    if path.suffix in ('.py', '.json') and b'\r\n' not in embedded:
+        return data.replace(b'\r\n', b'\n')
+    return data
+
+
 def extract(args):
     text = read_launcher(args.launcher)
     pieces = list(scan(text))
@@ -120,7 +129,7 @@ def check(args):
         if not target.is_file():
             print(f'missing  {name}')
             problems += 1
-        elif target.read_bytes() != data:
+        elif read_source(name, data) != data:
             print(f'differs  {name}')
             problems += 1
     for sub in ('overlays', 'tools', 'inline', 'unknown'):
@@ -146,14 +155,14 @@ def compress(data):
 def pack(args):
     text = read_launcher(args.launcher)
     out = Path(args.out).resolve()
-    if out == args.launcher.resolve():
+    if out in (args.launcher.resolve(), LAUNCHER.resolve()):
         raise SystemExit('pack will not overwrite the launcher; choose another --out.')
     pieces = scan(text)
     encoded, changed = {}, []
     for name, kind, (start, end), data in pieces:
         if kind != 'blob':
             continue
-        new = (SRC / name).read_bytes()
+        new = read_source(name, data)
         encoded[name] = text[start:end] if new == data else compress(new)
         if new != data:
             changed.append(name)
@@ -164,8 +173,9 @@ def pack(args):
             if not any(h0 <= start and end <= h1 for h0, h1 in heredoc_spans):
                 edits.append((start, end, encoded[name]))
             continue
-        body = (SRC / name).read_bytes().decode('utf-8')
-        if (SRC / name).read_bytes() != data:
+        new = read_source(name, data)
+        body = new.decode('utf-8')
+        if new != data:
             changed.append(name)
         if not body.endswith('\n'):
             body += '\n'

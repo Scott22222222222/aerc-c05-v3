@@ -27,10 +27,10 @@ C05 機器人 V3 版的啟動檔、解包後的原始碼、模型、量測資料
 python tools/embedded.py check                             # 確認 src/ 和啟動檔一致
 # 修改 src/ 底下的檔案
 python tools/embedded.py pack --out build/c05-start-v3.sh  # 產生新的啟動檔
-python tools/embedded.py check --launcher build/c05-start-v3.sh
+python tools/embedded.py --launcher build/c05-start-v3.sh check
 ```
 
-`pack` 不會覆寫 `launcher/`。`src/` 沒有變動時，輸出和原檔逐位元相同，SHA-256 不變。有變動時，啟動檔內各處的雜湊檢查不會自動更新。上機後先跑 `--stationary-check`，確認無誤再把新檔放進 `launcher/` 並 commit。
+`src/` 的 Python 和 JSON 檔採用 LF 換行。工具也能讀取舊 Windows checkout 中已轉為 CRLF 的檔案。若內容相同，`pack` 會保留原始啟動檔的位元與 SHA-256，並把結果寫到指定的建置路徑。若內容有改動，請先核對啟動檔內的雜湊檢查，部署後以 `--stationary-check` 驗證，再將新啟動檔納入版控。
 
 改完 `src/` 卻忘了打包，或直接手改了啟動檔，`check` 都會失敗。
 
@@ -43,12 +43,14 @@ python tools/embedded.py check --launcher build/c05-start-v3.sh
 | `--stationary-check`（預設） | 靜止自檢 |
 | `--reviewed-race` | 半場正式 |
 | `--reviewed-full-race` | 全場正式，60 秒 |
-| `--reviewed-full-practice` | 全場練習，不限時並錄影 |
+| `--reviewed-full-practice` | 全場練習，出發後 60 秒停車，可錄影 |
 | `--diamond-preview` | 菱形標線預覽 |
 | `--replay` | 鏡頭與路線回放 |
 | `--check` | 只做版本預檢，不啟動 |
 
 正式出發一律由操作者看完本輪路線後按 Enter。出發後按 Q 再按 Enter，或按 Ctrl+C 結束；兩者都已在樹莓派靜止驗證中確認會關閉扭力。
+
+目前練習畫面和終端仍會顯示「無 60 秒上限」。實際出發後 60 秒觸發停車，63 秒是外層監控的逾時上限。
 
 ## 版本
 

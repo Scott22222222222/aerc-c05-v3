@@ -1,5 +1,7 @@
 # 啟動檔以原始位元保存，SHA-256 才能和樹莓派上的版本對得上
 /launcher/c05-start-v3.sh -text
+/src/**/*.py text eol=lf
+/src/**/*.json text eol=lf
 
 *.pt binary
 *.png binary
