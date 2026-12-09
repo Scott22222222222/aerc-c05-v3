@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C05 雙瓶接續模擬</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#eef2f3;color:#183038;font:16px system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:clamp(14px,4vw,46px)} header{margin-bottom:22px}
+h1{margin:0 0 8px;line-height:1.15;font-size:clamp(28px,4vw,46px)} p{margin:.5em 0}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:15px}
+section,aside{background:white;border-radius:14px;padding:16px;box-shadow:0 1px 3px #112d3820}
+label{display:block;font-weight:650} select{width:100%;margin:6px 0 12px;padding:8px} 
+button,input,select{font:inherit} button{padding:8px 18px;background:#114f5c;color:white;border:0;border-radius:7px;cursor:pointer}
+svg{display:block;width:100%;height:auto} .controls{display:flex;gap:12px;align-items:center;margin-top:12px}
+input{min-width:40px;flex:1} output{min-width:64px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{padding:7px 3px;border-bottom:1px solid #e0e7e8;text-align:left}
+td+td,th+th{text-align:right} .selected{background:#e0f2ee} small{display:block;margin-top:10px;color:#455d63}
+@media(max-width:780px){.layout{grid-template-columns:1fr}}
+</style>
+<main>
+<header><h1>C05 雙瓶接續模擬</h1><p>切換接觸位置，查看車頭怎麼帶向下一瓶。</p></header>
+<div class="layout">
+<section aria-label="路線回放">
+<svg id="map" viewBox="0 0 740 425" role="img" aria-label="場地、瓶位和車身軌跡"></svg>
+<div class="controls"><button id="play" type="button">播放</button><input id="timeline" type="range" min="0" value="0" step="0.01" aria-label="回放時間"><output id="clock">0.00 秒</output></div>
+</section>
+<aside aria-label="模擬設定與數據">
+<label for="case">實測路段</label><select id="case"></select>
+<label for="mode">回放走法</label><select id="mode"></select>
+<table><thead><tr><th>走法</th><th>這一段</th><th>全體中位數</th></tr></thead><tbody id="values"></tbody></table>
+<p id="contact"></p>
+<small>偏側數值是允許的最大幅度，接觸點仍可選在中央。橘色標記為瓶位，青色線為車頭鼻板。時間來自模擬，碰觸測試只核對幾何。</small>
+</aside>
+</div></main>
+<script id="data" type="application/json"><!-- REPLAY_DATA --></script>
+<script>
+const rawReplay = document.querySelector('#data').textContent.trim();
+if (rawReplay.startsWith('<!--')) {
+  const link = document.createElement('a');
+  link.href = 'replay.html';
+  link.textContent = '開啟有資料的模擬回放';
+  document.querySelector('.layout').replaceChildren(link);
+  if (location.pathname.endsWith('/replay-template.html')) location.replace(link.href);
+} else {
+const data = JSON.parse(rawReplay);
+const modes = {
+  pivot_center: ['原地轉｜中央','#748195'],
+  curve_center: ['行進轉｜中央','#2862b4'],
+  curve_4cm: ['行進轉｜偏側 4 cm','#11806b'],
+  curve_offset: ['行進轉｜偏側 6.5 cm','#ad5b17']
+};
+const ui = Object.fromEntries(['map','play','timeline','clock','case','mode','values','contact'].map(id=>[id,document.getElementById(id)]));
+const keys = Object.keys(modes);
+data.cases.forEach((item,i) => ui.case.add(new Option(`${item.first} → ${item.second}（${item.run.slice(9,15).replace(/^(..)(..)(..)$/, "$1:$2:$3")}）`,i)));
+keys.forEach(key => ui.mode.add(new Option(modes[key][0],key)));
+ui.case.value = data.cases.reduce((best,item,i,all)=>
+  item.plans.curve_center.seconds-item.plans.curve_4cm.seconds >
+  all[best].plans.curve_center.seconds-all[best].plans.curve_4cm.seconds ? i : best,0);
+ui.mode.value = 'curve_4cm';
+const px=x=>28+190*x, py=y=>401-190*y;
+let active=null, robot=null, frame=0, startedAt=0;
+function shape(tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  return el;
+}
+function redraw(){
+  stop();
+  const item=data.cases[Number(ui.case.value)], mode=ui.mode.value, field=data.field;
+  active=item.plans[mode];
+  ui.map.replaceChildren(shape('rect',{x:px(0),y:py(field.height),width:190*field.width,height:190*field.height,fill:'#f7f9fa',stroke:'#263743','stroke-width':2}));
+  const [x,y,r]=field.circle;
+  ui.map.append(shape('circle',{cx:px(x),cy:py(y),r:r*190,fill:'#283948'}));
+  for(const [a,b,c,d] of [...field.walls,...field.gate_walls]){
+    ui.map.append(shape('line',{x1:px(a),y1:py(b),x2:px(c),y2:py(d),stroke:'#283948','stroke-width':3}));
+  }
+  for(const k of [...keys.filter(k=>k!==mode),mode]){
+    const points=item.plans[k].legs.flatMap(l=>l.path).map(p=>`${px(p.x)},${py(p.y)}`).join(' ');
+    ui.map.append(shape('polyline',{points,fill:'none',stroke:modes[k][1],'stroke-width':k===mode?4:2,opacity:k===mode?1:0.35}));
+  }
+  item.bottle_xy.forEach(([bx,by],i)=>{
+    ui.map.append(shape('circle',{cx:px(bx),cy:py(by),r:6.46,fill:'#f6b950',stroke:'#7b4c13'}));
+    const text=shape('text',{x:px(bx)+10,y:py(by)-7,fill:'#314451','font-size':15});
+    text.textContent=[item.first,item.second][i];
+    ui.map.append(text);
+  });
+  robot=shape('g',{});
+  robot.append(shape('rect',{x:-24.7,y:-20.9,width:45.6,height:41.8,rx:4,fill:'#d5efeb',stroke:'#123e48','stroke-width':2}));
+  robot.append(shape('line',{x1:20.9,y1:-20.9,x2:20.9,y2:20.9,stroke:'#11806b','stroke-width':4}));
+  ui.map.append(robot);
+  ui.values.replaceChildren(...keys.map(k=>{
+    const row=document.createElement('tr');
+    if(k===mode) row.className='selected';
+    for(const text of [modes[k][0],`${item.plans[k].seconds.toFixed(2)} s`,`${data.stats[k].toFixed(2)} s`]){
+      const cell=document.createElement('td');
+      cell.textContent=text;
+      row.append(cell);
+    }
+    return row;
+  }));
+  const offset=active.legs.map(l=>l.offset?`${(Math.abs(l.offset)*100).toFixed(1)} cm ${l.offset>0?'左':'右'}`:'中央');
+  const touched=active.contact_under_error.flat().filter(test=>test.contact).length;
+  ui.contact.textContent=`兩瓶接觸位置 ${offset.join(' → ')}。位置擾動下 ${touched}/18 個幾何測試碰得到。`;
+  ui.timeline.max=active.seconds;
+  draw(0);
+}
+function draw(t){
+  const first=active.legs[0], leg=t<=first.seconds?first:active.legs[1];
+  const elapsed=t<=first.seconds?t:t-first.seconds;
+  let i=leg.timeline.findIndex(point=>point>elapsed);
+  if(i<1) i=leg.path.length-1;
+  const a=leg.path[i-1], b=leg.path[i];
+  const u=Math.min(1,Math.max(0,(elapsed-leg.timeline[i-1])/Math.max(1e-8,leg.timeline[i]-leg.timeline[i-1])));
+  const delta=Math.atan2(Math.sin(b.a-a.a),Math.cos(b.a-a.a));
+  robot.setAttribute('transform',`translate(${px(a.x+(b.x-a.x)*u)},${py(a.y+(b.y-a.y)*u)}) rotate(${-(a.a+delta*u)*180/Math.PI})`);
+  ui.timeline.value=t;
+  ui.clock.value=`${t.toFixed(2)} 秒`;
+}
+function stop(){
+  cancelAnimationFrame(frame);
+  frame=0;
+  ui.play.textContent='播放';
+}
+function tick(now){
+  const elapsed=(now-startedAt)/1000;
+  draw(Math.min(active.seconds,elapsed));
+  if(elapsed>=active.seconds) stop();
+  else frame=requestAnimationFrame(tick);
+}
+ui.play.addEventListener('click',()=>{
+  if(frame){stop();return;}
+  const seek=Number(ui.timeline.value);
+  startedAt=performance.now()-1000*(seek>=active.seconds-.02?0:seek);
+  ui.play.textContent='暫停';
+  frame=requestAnimationFrame(tick);
+});
+ui.timeline.addEventListener('input',()=>{stop();draw(Number(ui.timeline.value));});
+ui.case.addEventListener('change',redraw);
+ui.mode.addEventListener('change',redraw);
+redraw();
+}
+</script>
+</html>
